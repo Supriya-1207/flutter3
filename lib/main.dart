@@ -1,115 +1,135 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const ClothingListApp());
+  runApp(const MyApp());
 }
 
-class ClothingListApp extends StatelessWidget {
-  const ClothingListApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Clothing Size Selector',
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text(
-            'Clothing Size Selector',
-            style: TextStyle(color: Colors.white),
-          ),
-          backgroundColor: Colors.pinkAccent.shade100,
-          centerTitle: true,
-        ),
-        body: const ClothingListView(),
-      ),
+      home: ClothingSizeOrderScreen(),
     );
   }
 }
 
-class ClothingListView extends StatelessWidget {
-  const ClothingListView({super.key});
+class ClothingItem {
+  String name;
+  String imageUrl;
+  List<String> sizes;
+
+  ClothingItem({required this.name, required this.imageUrl, required this.sizes});
+}
+
+class ClothingSizeOrderScreen extends StatelessWidget {
+  ClothingSizeOrderScreen({super.key});
+
+  final List<ClothingItem> items = [
+    ClothingItem(
+      name: "T-Shirt",
+      imageUrl: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab",
+      sizes: ["S", "M", "L", "XL"],
+    ),
+    ClothingItem(
+      name: "Jeans",
+      imageUrl: "https://cdn-icons-png.flaticon.com/512/5258/5258257.png",
+      sizes: ["28", "30", "32", "34"],
+    ),
+    ClothingItem(
+      name: "Jacket",
+      imageUrl: "https://thumbs.dreamstime.com/b/jacket-vector-icon-isolated-white-background-outline-thin-line-website-design-mobile-app-development-illustration-189421200.jpg",
+      sizes: ["S", "M", "L"],
+    ),
+    ClothingItem(
+      name: "Dresses",
+      imageUrl: "https://cdn-icons-png.flaticon.com/512/82/82119.png",
+      sizes: ["6", "7", "8", "9"],
+    ),
+  ];
+
+  void showOrderPopup(BuildContext context, String product, String size) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          title: const Text("Product Order Confirmation"),
+          content: Text("$product (Size $size) order is placed! ✅"),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("OK"),
+            )
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, String>> clothingItems = [
-      {'name': 'T-Shirt', 'price': '₹499', 'size': 'M'},
-      {'name': 'Jeans', 'price': '₹999', 'size': 'L'},
-      {'name': 'Jacket', 'price': '₹1499', 'size': 'XL'},
-      {'name': 'Hoodie', 'price': '₹899', 'size': 'M'},
-      {'name': 'Sweater', 'price': '₹799', 'size': 'S'},
-     
-    ];
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.pinkAccent,
+        title: const Text("Clothing Size Selector"),
+        centerTitle: true,
+      ),
 
-    return ListView.builder(
-      itemCount: clothingItems.length,
-      itemBuilder: (context, index) {
-        final item = clothingItems[index];
-        final String firstLetter = item['name']!.substring(0, 1);
-
-        return Card(
-          margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: Colors.pinkAccent.shade100,
-              child: Text(
-                firstLetter,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            title: Text(
-              item['name']!,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-            ),
-            subtitle: Text(
-              '${item['price']}, Size: ${item['size']}',
-              style: const TextStyle(color: Colors.grey),
-            ),
-            trailing: ElevatedButton(
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return AlertDialog(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      title: const Text(
-                        "Clothing Order Form",
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      content: Text(
-                          "${item['name']} (Size: ${item['size']}) has been selected!"),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: const Text("OK"),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(12),
+        itemCount: items.length,
+        itemBuilder: (context, index) {
+          final product = items[index];
+          return Card(
+            elevation: 3,
+            margin: const EdgeInsets.only(bottom: 15),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.network(
+                          product.imageUrl,
+                          height: 80,
+                          width: 80,
+                          fit: BoxFit.cover,
                         ),
-                      ],
-                    );
-                  },
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(product.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+
+                  Wrap(
+                    spacing: 8,
+                    children: product.sizes.map((size) {
+                      return ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        onPressed: () {
+                          showOrderPopup(context, product.name, size);
+                        },
+                        child: Text("Order $size"),
+                      );
+                    }).toList(),
+                  ),
+                ],
               ),
-              child: const Text("Select"),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
